@@ -1,0 +1,39 @@
+.file-uploader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.drop-zone {
+  width: 100%;
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.drop-zone:hover,
+.drop-zone--active {
+  background: rgba(26, 107, 90, 0.06);
+  border-color: var(--color-primary-light);
+}
+
+.drop-icon { font-size: 2.5rem; }
+
+.drop-zone p { font-size: 1rem; color: var(--color-text); }
+
+.drop-zone small { color: var(--color-text-muted); font-size: 0.85rem; }
+
+.uploader-status { color: var(--color-primary); font-weight: 600; }
+
+.uploader-error { color: var(--color-error); }

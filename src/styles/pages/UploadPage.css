@@ -1,0 +1,25 @@
+.upload-page {
+  min-height: calc(100vh - 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 24px;
+}
+
+.upload-hero {
+  text-align: center;
+}
+
+.upload-title {
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--color-primary);
+}
+
+.upload-subtitle {
+  font-size: 1.1rem;
+  color: var(--color-text-muted);
+  margin-top: 8px;
+}
