@@ -36,6 +36,17 @@
   font-size: 0.78rem;
   color: var(--color-text-muted);
 }
+.chart-tooltip-hint {
+  font-size: 0.75rem;
+  color: #86efac;
+  margin-top: 4px;
+}
+.cat-legend-item--link { cursor: pointer; }
+.cat-legend-item--link:hover span:last-child {
+  text-decoration: underline;
+  color: var(--color-primary);
+}
+
 .cat-legend-dot {
   width: 10px; height: 10px;
   border-radius: 50%;

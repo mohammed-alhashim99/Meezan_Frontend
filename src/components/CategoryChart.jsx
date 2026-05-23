@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import {
   PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts';
@@ -5,7 +6,7 @@ import { formatAmount } from '../utilities/helpers';
 import '../styles/components/CategoryChart.css';
 
 const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, pct }) => {
-  if (pct < 5) return null;   // hide labels for tiny slices
+  if (pct < 5) return null;
   const RAD = Math.PI / 180;
   const r = innerRadius + (outerRadius - innerRadius) * 0.5;
   const x = cx + r * Math.cos(-midAngle * RAD);
@@ -25,29 +26,37 @@ const CustomTooltip = ({ active, payload }) => {
     <div className="chart-tooltip">
       <p className="chart-tooltip-name">{d.nameAr}</p>
       <p className="chart-tooltip-val">{formatAmount(d.value)}</p>
+      <p className="chart-tooltip-hint">اضغط للتفاصيل ←</p>
     </div>
   );
 };
 
-const renderLegend = (props) => {
-  const { payload } = props;
-  return (
-    <ul className="cat-legend">
-      {payload.map((entry, i) => (
-        <li key={i} className="cat-legend-item">
-          <span className="cat-legend-dot" style={{ background: entry.color }} />
-          <span>{entry.payload.nameAr}</span>
-        </li>
-      ))}
-    </ul>
-  );
-};
+const renderLegend = ({ payload, onClickLegend }) => (
+  <ul className="cat-legend">
+    {payload.map((entry, i) => (
+      <li
+        key={i}
+        className="cat-legend-item cat-legend-item--link"
+        onClick={() => onClickLegend?.(entry.payload.slug)}
+      >
+        <span className="cat-legend-dot" style={{ background: entry.color }} />
+        <span>{entry.payload.nameAr}</span>
+      </li>
+    ))}
+  </ul>
+);
 
-export default function CategoryChart({ data, lang = 'ar' }) {
+export default function CategoryChart({ data, lang = 'ar', transactions = [] }) {
+  const navigate = useNavigate();
+
   if (!data?.length) return null;
 
-  const total = data.reduce((s, d) => s + d.value, 0);
+  const total   = data.reduce((s, d) => s + d.value, 0);
   const withPct = data.map(d => ({ ...d, pct: Math.round((d.value / total) * 100) }));
+
+  const goToCategory = (slug) => {
+    navigate(`/category/${slug}`, { state: { transactions } });
+  };
 
   return (
     <div className="cat-chart-wrap">
@@ -65,13 +74,15 @@ export default function CategoryChart({ data, lang = 'ar' }) {
             dataKey="value"
             labelLine={false}
             label={renderCustomLabel}
+            cursor="pointer"
+            onClick={(d) => goToCategory(d.slug)}
           >
             {withPct.map((entry, i) => (
               <Cell key={i} fill={entry.color} />
             ))}
           </Pie>
           <Tooltip content={<CustomTooltip />} />
-          <Legend content={renderLegend} />
+          <Legend content={(props) => renderLegend({ ...props, onClickLegend: goToCategory })} />
         </PieChart>
       </ResponsiveContainer>
     </div>

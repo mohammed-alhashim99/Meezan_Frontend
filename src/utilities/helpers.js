@@ -1,14 +1,4 @@
-// ── Formatting ────────────────────────────────────────────────────────────────
-
-export const formatAmount = (amount, currency = 'SAR') =>
-  new Intl.NumberFormat('ar-SA', { style: 'currency', currency }).format(amount);
-
-export const formatDate = (dateStr, locale = 'ar-SA') =>
-  new Date(dateStr).toLocaleDateString(locale, {
-    year: 'numeric', month: 'short', day: 'numeric',
-  });
-
-// ── Chart colours per category ────────────────────────────────────────────────
+// ── Category colours & labels ─────────────────────────────────────────────────
 
 export const CAT_COLORS = {
   'Food & Dining':    '#f59e0b',
@@ -32,9 +22,27 @@ export const CAT_AR = {
   'Other':            'أخرى',
 };
 
-// ── Data processors ───────────────────────────────────────────────────────────
+export const CATEGORIES = Object.keys(CAT_AR);
 
-/** Group expenses by category → [{name, nameAr, value, color}] */
+// ── Category URL slug helpers ─────────────────────────────────────────────────
+
+export const toSlug   = (cat) => cat.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const fromSlug = (slug) =>
+  CATEGORIES.find(c => toSlug(c) === slug) || 'Other';
+
+// ── Formatting ────────────────────────────────────────────────────────────────
+
+export const formatAmount = (amount, currency = 'SAR') =>
+  new Intl.NumberFormat('ar-SA', { style: 'currency', currency }).format(amount);
+
+export const formatDate = (dateStr, locale = 'ar-SA') =>
+  new Date(dateStr).toLocaleDateString(locale, {
+    year: 'numeric', month: 'short', day: 'numeric',
+  });
+
+// ── Chart data processors ─────────────────────────────────────────────────────
+
+/** Group expenses by category → [{name, nameAr, value, color, slug}] */
 export function buildCategoryData(transactions) {
   const totals = {};
   for (const t of transactions) {
@@ -47,37 +55,32 @@ export function buildCategoryData(transactions) {
     .map(([name, value]) => ({
       name,
       nameAr: CAT_AR[name] || name,
-      value: Math.round(value * 100) / 100,
-      color: CAT_COLORS[name] || '#9ca3af',
+      value:  Math.round(value * 100) / 100,
+      color:  CAT_COLORS[name] || '#9ca3af',
+      slug:   toSlug(name),
     }));
 }
 
 /** Group expenses by calendar week → [{week, label, amount}] */
 export function buildWeeklyData(transactions) {
   const weekMap = {};
-
   for (const t of transactions) {
     if (t.amount >= 0 || !t.date) continue;
-    const d = new Date(t.date);
-    // ISO week start = Monday
+    const d   = new Date(t.date);
     const day = d.getDay();
     const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-    const monday = new Date(d.setDate(diff));
+    const monday = new Date(new Date(t.date).setDate(diff));
     const key = monday.toISOString().slice(0, 10);
 
     if (!weekMap[key]) {
-      const end = new Date(monday);
-      end.setDate(end.getDate() + 6);
       weekMap[key] = {
-        week: key,
-        label: `${monday.getDate()}/${monday.getMonth() + 1}`,
-        labelLong: `${monday.toLocaleDateString('ar-SA', { day: 'numeric', month: 'short' })}`,
+        week:   key,
+        label:  `${monday.getDate()}/${monday.getMonth() + 1}`,
         amount: 0,
       };
     }
     weekMap[key].amount += Math.abs(t.amount);
   }
-
   return Object.values(weekMap)
     .sort((a, b) => a.week.localeCompare(b.week))
     .map(w => ({ ...w, amount: Math.round(w.amount * 100) / 100 }));
@@ -86,21 +89,19 @@ export function buildWeeklyData(transactions) {
 /** Top N merchants by spend → [{merchant, amount, pct}] */
 export function buildMerchantData(transactions, n = 8) {
   const totals = {};
-  let totalExpenses = 0;
-
+  let total = 0;
   for (const t of transactions) {
     if (t.amount >= 0) continue;
     const m = t.merchant || 'غير معروف';
     totals[m] = (totals[m] || 0) + Math.abs(t.amount);
-    totalExpenses += Math.abs(t.amount);
+    total += Math.abs(t.amount);
   }
-
   return Object.entries(totals)
     .sort((a, b) => b[1] - a[1])
     .slice(0, n)
     .map(([merchant, amount]) => ({
       merchant,
       amount: Math.round(amount * 100) / 100,
-      pct: totalExpenses > 0 ? Math.round((amount / totalExpenses) * 100) : 0,
+      pct:    total > 0 ? Math.round((amount / total) * 100) : 0,
     }));
 }

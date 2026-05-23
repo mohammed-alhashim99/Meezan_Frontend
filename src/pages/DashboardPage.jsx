@@ -95,7 +95,7 @@ export default function DashboardPage() {
 
       {/* ── Charts row ── */}
       <div className="charts-row">
-        <CategoryChart data={catData}    lang={lang} />
+        <CategoryChart data={catData} lang={lang} transactions={transactions} />
         <WeeklyChart   data={weeklyData} lang={lang} />
       </div>
 
