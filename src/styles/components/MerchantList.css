@@ -1,0 +1,37 @@
+.merchant-list-wrap {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+.merchant-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+.merchant-item {
+  display: grid;
+  grid-template-columns: 20px 1fr 80px 30px auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.merchant-rank   { color: var(--color-text-muted); font-weight: 700; text-align: center; }
+.merchant-name   { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.merchant-bar-wrap {
+  background: var(--color-bg);
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+}
+.merchant-bar {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+  min-width: 4px;
+}
+.merchant-pct    { color: var(--color-text-muted); font-size: 0.78rem; text-align: center; }
+.merchant-amount { font-weight: 700; white-space: nowrap; direction: ltr; }

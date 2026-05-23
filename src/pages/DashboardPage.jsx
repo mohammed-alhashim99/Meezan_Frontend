@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
+
 import TransactionTable from '../components/TransactionTable';
 import InsightCard      from '../components/InsightCard';
-import { getInsights }  from '../utilities/api';
-import { formatAmount } from '../utilities/helpers';
-import '../styles/pages/DashboardPage.css';
+import CategoryChart    from '../components/CategoryChart';
+import WeeklyChart      from '../components/WeeklyChart';
+import MerchantList     from '../components/MerchantList';
 
-const CAT_AR = {
-  'Food & Dining': 'طعام ومطاعم', 'Transport': 'مواصلات',
-  'Shopping': 'تسوق', 'Bills & Utilities': 'فواتير',
-  'Health': 'صحة', 'Entertainment': 'ترفيه',
-  'Transfers': 'تحويلات', 'Other': 'أخرى',
-};
+import { getInsights }  from '../utilities/api';
+import {
+  formatAmount, CAT_AR,
+  buildCategoryData, buildWeeklyData, buildMerchantData,
+} from '../utilities/helpers';
+import '../styles/pages/DashboardPage.css';
 
 export default function DashboardPage() {
   const { state } = useLocation();
@@ -30,12 +31,17 @@ export default function DashboardPage() {
       .then(r => setInsights(r.data.insights || []))
       .catch(() => setInsights([]))
       .finally(() => setInsightLoad(false));
-  }, []);   // eslint-disable-line
+  }, []); // eslint-disable-line
 
   // ── Summary ──────────────────────────────────────────────────────────────
   const income   = transactions.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0);
   const expenses = transactions.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
   const net      = income - expenses;
+
+  // ── Chart data (recompute when transactions change) ──────────────────────
+  const catData      = buildCategoryData(transactions);
+  const weeklyData   = buildWeeklyData(transactions);
+  const merchantData = buildMerchantData(transactions);
 
   // ── Manual category correction ───────────────────────────────────────────
   const handleCategoryChange = (idx, newCat) => {
@@ -58,13 +64,12 @@ export default function DashboardPage() {
           {state.file_name && <p className="dashboard-file">📄 {state.file_name}</p>}
         </div>
         <div className="dashboard-header-actions">
-          <button
-            className="btn-lang"
-            onClick={() => setLang(l => l === 'ar' ? 'en' : 'ar')}
-          >
+          <button className="btn-lang" onClick={() => setLang(l => l === 'ar' ? 'en' : 'ar')}>
             {lang === 'ar' ? 'EN' : 'عر'}
           </button>
-          <Link to="/" className="btn-secondary">رفع ملف جديد</Link>
+          <Link to="/" className="btn-secondary">
+            {lang === 'ar' ? 'رفع ملف جديد' : 'Upload New File'}
+          </Link>
         </div>
       </div>
 
@@ -88,9 +93,15 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ── Charts placeholder (Day 9) ── */}
-      <div className="charts-placeholder">
-        <span>📊 {lang === 'ar' ? 'المخططات قادمة قريباً' : 'Charts coming soon'}</span>
+      {/* ── Charts row ── */}
+      <div className="charts-row">
+        <CategoryChart data={catData}    lang={lang} />
+        <WeeklyChart   data={weeklyData} lang={lang} />
+      </div>
+
+      {/* ── Merchant list ── */}
+      <div className="dashboard-section">
+        <MerchantList data={merchantData} lang={lang} />
       </div>
 
       {/* ── Insights ── */}
@@ -98,7 +109,6 @@ export default function DashboardPage() {
         <h2 className="section-title">
           {lang === 'ar' ? '💡 رؤى ادخارية' : '💡 Savings Insights'}
         </h2>
-
         {insightLoad ? (
           <div className="insights-loading">
             <div className="spinner-sm" />
@@ -106,7 +116,7 @@ export default function DashboardPage() {
           </div>
         ) : insights.length === 0 ? (
           <p className="insights-empty">
-            {lang === 'ar' ? 'لا توجد رؤى متاحة حالياً.' : 'No insights available.'}
+            {lang === 'ar' ? 'لا توجد رؤى متاحة.' : 'No insights available.'}
           </p>
         ) : (
           <div className="insights-grid">
