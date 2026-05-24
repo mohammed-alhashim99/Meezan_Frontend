@@ -87,7 +87,7 @@ VITE_API_URL=http://localhost:8000/api
 
 For production, point it to the Render backend:
 ```
-VITE_API_URL=https://meezan-backend-v76h.onrender.com/api
+VITE_API_URL=https://meezan-backend-y76h.onrender.com/api
 ```
 
 ### 3. Start dev server
@@ -109,7 +109,7 @@ The repo includes `vercel.json` for SPA routing (React Router works on page refr
 **Required environment variable on Vercel:**
 | Variable | Value |
 |----------|-------|
-| `VITE_API_URL` | `https://meezan-backend-v76h.onrender.com/api` |
+| `VITE_API_URL` | `https://meezan-backend-y76h.onrender.com/api` |
 
 Vercel auto-deploys on every push to `main`.
 
@@ -177,7 +177,7 @@ This project was built under a 14-day contract. The following are intentionally 
 ## Backend
 
 The Django REST API is at: [Meezan_Backend](https://github.com/mohammed-alhashim99/Meezan_Backend)  
-Live at: [meezan-backend-v76h.onrender.com](https://meezan-backend-v76h.onrender.com/api/health/)
+Live at: [meezan-backend-y76h.onrender.com](https://meezan-backend-y76h.onrender.com/api/health/)
 
 ---
 
