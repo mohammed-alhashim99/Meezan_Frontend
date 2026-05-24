@@ -26,7 +26,7 @@ const CustomTooltip = ({ active, payload }) => {
     <div className="chart-tooltip">
       <p className="chart-tooltip-name">{d.nameAr}</p>
       <p className="chart-tooltip-val">{formatAmount(d.value)}</p>
-      <p className="chart-tooltip-hint">اضغط للتفاصيل ←</p>
+      <p className="chart-tooltip-hint">اضغط للتفاصيل ↗</p>
     </div>
   );
 };

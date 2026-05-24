@@ -66,7 +66,7 @@ export default function CategoryDetailPage() {
       {/* ── Header ── */}
       <div className="cat-detail-header" style={{ borderColor: color }}>
         <button className="btn-back" onClick={() => navigate(-1)}>
-          → رجوع
+          ← رجوع
         </button>
         <div className="cat-detail-title-wrap">
           <span className="cat-detail-dot" style={{ background: color }} />

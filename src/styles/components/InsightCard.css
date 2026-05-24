@@ -4,7 +4,7 @@
   align-items: flex-start;
   background: var(--bg, #eff6ff);
   border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 25%, transparent);
-  border-right: 4px solid var(--accent, #3b82f6);
+  border-inline-start: 4px solid var(--accent, #3b82f6);
   border-radius: var(--radius);
   padding: 18px 20px;
   transition: transform 0.15s, box-shadow 0.15s;

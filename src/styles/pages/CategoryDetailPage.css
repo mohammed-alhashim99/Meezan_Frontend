@@ -73,7 +73,8 @@
   background: var(--color-surface);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  overflow: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .cat-table {
   width: 100%;
@@ -131,7 +132,10 @@
 
 /* ── Mobile ─────────────────────────────────────── */
 @media (max-width: 600px) {
+  .cat-detail         { padding: 16px 12px 48px; }
   .cat-detail-stats   { gap: 10px; }
-  .cat-stat           { min-width: 120px; padding: 12px 14px; }
-  .cat-detail-title   { font-size: 1.3rem; }
+  .cat-stat           { min-width: 110px; flex: 1; padding: 12px 14px; }
+  .cat-detail-title   { font-size: 1.2rem; }
+  .cat-table th, .cat-table td { padding: 8px 10px; }
+  .cat-select         { min-width: 90px; font-size: 0.75rem; }
 }

@@ -18,6 +18,13 @@
   gap: 8px;
   font-size: 0.85rem;
 }
+
+@media (max-width: 480px) {
+  .merchant-item {
+    grid-template-columns: 20px 1fr auto;
+  }
+  .merchant-bar-wrap, .merchant-pct { display: none; }
+}
 .merchant-rank   { color: var(--color-text-muted); font-weight: 700; text-align: center; }
 .merchant-name   { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .merchant-bar-wrap {
