@@ -5,7 +5,7 @@ import {
 import { formatAmount } from '../utilities/helpers';
 import '../styles/components/CategoryChart.css';
 
-const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, pct }) => {
+const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, pct, lang }) => {
   if (pct < 5) return null;
   const RAD = Math.PI / 180;
   const r = innerRadius + (outerRadius - innerRadius) * 0.5;
@@ -14,24 +14,26 @@ const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, pct }) 
   return (
     <text x={x} y={y} fill="#fff" textAnchor="middle" dominantBaseline="central"
       fontSize={12} fontWeight={700}>
-      {pct}٪
+      {pct}{lang === 'ar' ? '٪' : '%'}
     </text>
   );
 };
 
-const CustomTooltip = ({ active, payload }) => {
+const makeTooltip = (lang) => ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
     <div className="chart-tooltip">
-      <p className="chart-tooltip-name">{d.nameAr}</p>
-      <p className="chart-tooltip-val">{formatAmount(d.value)}</p>
-      <p className="chart-tooltip-hint">اضغط للتفاصيل ↗</p>
+      <p className="chart-tooltip-name">{lang === 'ar' ? d.nameAr : d.name}</p>
+      <p className="chart-tooltip-val">{formatAmount(d.value, 'SAR', lang)}</p>
+      <p className="chart-tooltip-hint">
+        {lang === 'ar' ? 'اضغط للتفاصيل ↗' : 'Click for details ↗'}
+      </p>
     </div>
   );
 };
 
-const renderLegend = ({ payload, onClickLegend }) => (
+const makeLegend = (lang, onClickLegend) => ({ payload }) => (
   <ul className="cat-legend">
     {payload.map((entry, i) => (
       <li
@@ -40,7 +42,7 @@ const renderLegend = ({ payload, onClickLegend }) => (
         onClick={() => onClickLegend?.(entry.payload.slug)}
       >
         <span className="cat-legend-dot" style={{ background: entry.color }} />
-        <span>{entry.payload.nameAr}</span>
+        <span>{lang === 'ar' ? entry.payload.nameAr : entry.payload.name}</span>
       </li>
     ))}
   </ul>
@@ -73,7 +75,7 @@ export default function CategoryChart({ data, lang = 'ar', transactions = [] }) 
             innerRadius={50}
             dataKey="value"
             labelLine={false}
-            label={renderCustomLabel}
+            label={(props) => renderCustomLabel({ ...props, lang })}
             cursor="pointer"
             onClick={(d) => goToCategory(d.slug)}
           >
@@ -81,8 +83,8 @@ export default function CategoryChart({ data, lang = 'ar', transactions = [] }) 
               <Cell key={i} fill={entry.color} />
             ))}
           </Pie>
-          <Tooltip content={<CustomTooltip />} />
-          <Legend content={(props) => renderLegend({ ...props, onClickLegend: goToCategory })} />
+          <Tooltip content={makeTooltip(lang)} />
+          <Legend content={makeLegend(lang, goToCategory)} />
         </PieChart>
       </ResponsiveContainer>
     </div>

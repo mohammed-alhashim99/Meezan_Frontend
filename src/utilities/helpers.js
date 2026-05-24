@@ -32,11 +32,13 @@ export const fromSlug = (slug) =>
 
 // ── Formatting ────────────────────────────────────────────────────────────────
 
-export const formatAmount = (amount, currency = 'SAR') =>
-  new Intl.NumberFormat('ar-SA', { style: 'currency', currency }).format(amount);
+export const formatAmount = (amount, currency = 'SAR', lang = 'ar') =>
+  new Intl.NumberFormat(lang === 'ar' ? 'ar-SA' : 'en-US', {
+    style: 'currency', currency,
+  }).format(amount);
 
-export const formatDate = (dateStr, locale = 'ar-SA') =>
-  new Date(dateStr).toLocaleDateString(locale, {
+export const formatDate = (dateStr, lang = 'ar') =>
+  new Date(dateStr).toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-US', {
     year: 'numeric', month: 'short', day: 'numeric',
   });
 

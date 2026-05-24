@@ -20,8 +20,8 @@ export default function MerchantList({ data, lang = 'ar' }) {
                 style={{ width: `${m.pct}%` }}
               />
             </div>
-            <span className="merchant-pct">{m.pct}٪</span>
-            <span className="merchant-amount">{formatAmount(m.amount)}</span>
+            <span className="merchant-pct">{m.pct}{lang === 'ar' ? '٪' : '%'}</span>
+            <span className="merchant-amount">{formatAmount(m.amount, 'SAR', lang)}</span>
           </li>
         ))}
       </ul>

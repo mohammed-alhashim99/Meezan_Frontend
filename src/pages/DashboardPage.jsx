@@ -33,6 +33,12 @@ export default function DashboardPage() {
       .finally(() => setInsightLoad(false));
   }, []); // eslint-disable-line
 
+  // ── Switch document direction & language when lang changes ───────────────
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir  = lang === 'ar' ? 'rtl' : 'ltr';
+  }, [lang]);
+
   // ── Summary ──────────────────────────────────────────────────────────────
   const income   = transactions.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0);
   const expenses = transactions.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
@@ -81,15 +87,15 @@ export default function DashboardPage() {
         </div>
         <div className="summary-card summary-card--in">
           <span className="summary-label">{lang === 'ar' ? 'الإيرادات' : 'Income'}</span>
-          <span className="summary-value">{formatAmount(income)}</span>
+          <span className="summary-value">{formatAmount(income, 'SAR', lang)}</span>
         </div>
         <div className="summary-card summary-card--out">
           <span className="summary-label">{lang === 'ar' ? 'المصروفات' : 'Expenses'}</span>
-          <span className="summary-value">{formatAmount(expenses)}</span>
+          <span className="summary-value">{formatAmount(expenses, 'SAR', lang)}</span>
         </div>
         <div className={`summary-card ${net >= 0 ? 'summary-card--in' : 'summary-card--out'}`}>
           <span className="summary-label">{lang === 'ar' ? 'الصافي' : 'Net'}</span>
-          <span className="summary-value">{formatAmount(net)}</span>
+          <span className="summary-value">{formatAmount(net, 'SAR', lang)}</span>
         </div>
       </div>
 
@@ -135,6 +141,7 @@ export default function DashboardPage() {
         <TransactionTable
           transactions={transactions}
           onCategoryChange={handleCategoryChange}
+          lang={lang}
         />
       </section>
 

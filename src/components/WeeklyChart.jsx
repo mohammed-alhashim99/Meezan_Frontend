@@ -5,12 +5,12 @@ import {
 import { formatAmount } from '../utilities/helpers';
 import '../styles/components/WeeklyChart.css';
 
-const CustomTooltip = ({ active, payload, label }) => {
+const makeTooltip = (lang) => ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="chart-tooltip">
       <p className="chart-tooltip-name">{label}</p>
-      <p className="chart-tooltip-val">{formatAmount(payload[0].value)}</p>
+      <p className="chart-tooltip-val">{formatAmount(payload[0].value, 'SAR', lang)}</p>
     </div>
   );
 };
@@ -41,7 +41,7 @@ export default function WeeklyChart({ data, lang = 'ar' }) {
             tickFormatter={v => `${(v / 1000).toFixed(0)}k`}
             width={36}
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(26,107,90,0.06)' }} />
+          <Tooltip content={makeTooltip(lang)} cursor={{ fill: 'rgba(26,107,90,0.06)' }} />
           <Bar dataKey="amount" radius={[4, 4, 0, 0]}>
             {data.map((entry, i) => (
               <Cell

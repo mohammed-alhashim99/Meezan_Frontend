@@ -31,9 +31,9 @@ const CAT_COLOR = {
   'Other':            '#9ca3af',
 };
 
-export default function TransactionTable({ transactions, onCategoryChange }) {
+export default function TransactionTable({ transactions, onCategoryChange, lang = 'ar' }) {
   const [page, setPage]     = useState(1);
-  const [filter, setFilter] = useState('');    // filter by category
+  const [filter, setFilter] = useState('');
 
   const filtered = filter
     ? transactions.filter(t => t.category === filter)
@@ -46,19 +46,25 @@ export default function TransactionTable({ transactions, onCategoryChange }) {
     onCategoryChange?.(idx, newCat);
   };
 
+  const catLabel = (cat) => lang === 'ar' ? (CATEGORIES_AR[cat] || cat) : cat;
+
   return (
     <div className="tx-table-wrap">
       {/* Filter bar */}
       <div className="tx-filter-bar">
-        <span className="tx-count">{filtered.length} معاملة</span>
+        <span className="tx-count">
+          {lang === 'ar'
+            ? `${filtered.length} معاملة`
+            : `${filtered.length} transactions`}
+        </span>
         <select
           className="tx-filter-select"
           value={filter}
           onChange={e => { setFilter(e.target.value); setPage(1); }}
         >
-          <option value="">كل الفئات</option>
+          <option value="">{lang === 'ar' ? 'كل الفئات' : 'All Categories'}</option>
           {CATEGORIES.map(c => (
-            <option key={c} value={c}>{CATEGORIES_AR[c]}</option>
+            <option key={c} value={c}>{catLabel(c)}</option>
           ))}
         </select>
       </div>
@@ -68,16 +74,16 @@ export default function TransactionTable({ transactions, onCategoryChange }) {
         <table className="tx-table">
           <thead>
             <tr>
-              <th>التاريخ</th>
-              <th>التاجر / البيان</th>
-              <th>المبلغ</th>
-              <th>الفئة</th>
+              <th>{lang === 'ar' ? 'التاريخ'        : 'Date'}</th>
+              <th>{lang === 'ar' ? 'التاجر / البيان' : 'Merchant'}</th>
+              <th>{lang === 'ar' ? 'المبلغ'          : 'Amount'}</th>
+              <th>{lang === 'ar' ? 'الفئة'           : 'Category'}</th>
             </tr>
           </thead>
           <tbody>
             {slice.map((t, i) => (
               <tr key={i} className={t.user_corrected ? 'tx-row--corrected' : ''}>
-                <td className="tx-date">{formatDate(t.date)}</td>
+                <td className="tx-date">{formatDate(t.date, lang)}</td>
                 <td className="tx-merchant">
                   {t.merchant}
                   {t.user_corrected && (
@@ -85,7 +91,7 @@ export default function TransactionTable({ transactions, onCategoryChange }) {
                   )}
                 </td>
                 <td className={`tx-amount ${t.amount >= 0 ? 'tx-amount--in' : 'tx-amount--out'}`}>
-                  {formatAmount(Math.abs(t.amount))}
+                  {formatAmount(Math.abs(t.amount), 'SAR', lang)}
                   {t.amount >= 0 ? ' ↑' : ' ↓'}
                 </td>
                 <td className="tx-cat">
@@ -98,9 +104,9 @@ export default function TransactionTable({ transactions, onCategoryChange }) {
                       e.target.value
                     )}
                   >
-                    <option value="">— اختر —</option>
+                    <option value="">{lang === 'ar' ? '— اختر —' : '— Select —'}</option>
                     {CATEGORIES.map(c => (
-                      <option key={c} value={c}>{CATEGORIES_AR[c]}</option>
+                      <option key={c} value={c}>{catLabel(c)}</option>
                     ))}
                   </select>
                 </td>
